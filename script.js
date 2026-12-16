@@ -1,6 +1,7 @@
 /* ==========================================================================
-   ZariVastra — Interactive Storefront Script
-   Carousels, Quick View Modal, Wishlist, Shopping Bag Drawer & Newsletter
+   ZariVastra — Complete E-Commerce Storefront Script
+   Carousels, Search/Filter Catalog, Quick View, Wishlist Drawer, Persistent Bag,
+   Promo Codes, 3-Step MY/SG Checkout, My Account & Order Tracking
    ========================================================================== */
 
 const PRODUCTS = {
@@ -316,11 +317,53 @@ const ALL_PRODUCTS = [
 ];
 
 const CURRENCY_KEY = 'zarivastra_currency';
+const BAG_KEY = 'zarivastra_bag';
+const WISHLIST_KEY = 'zarivastra_wishlist';
+const PROMO_KEY = 'zarivastra_promo';
+const ORDERS_KEY = 'zarivastra_orders';
+const AUTH_USERS_KEY = 'zarivastra_users';
+const AUTH_SESSION_KEY = 'zarivastra_session';
+const AUTH_TOKEN_KEY = 'zarivastra_token';
+
+const PROMO_RATES = {
+  ZARI30: 0.30,
+  WELCOME10: 0.10
+};
+
+const FREE_SHIPPING_MYR = 250;
+
+const COUNTRY_REGIONS = {
+  Malaysia: ['Kuala Lumpur', 'Selangor', 'Penang', 'Johor', 'Perak', 'Melaka', 'Sabah', 'Sarawak'],
+  Singapore: ['Central Singapore', 'East Region', 'North Region', 'North-East Region', 'West Region']
+};
+
+function loadJson(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val ? JSON.parse(val) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const state = {
   currency: localStorage.getItem(CURRENCY_KEY) === 'SGD' ? 'SGD' : 'MYR',
-  wishlist: new Set(),
-  bag: [],
+  wishlist: new Set(loadJson(WISHLIST_KEY, [])),
+  bag: loadJson(BAG_KEY, []),
+  promoCode: localStorage.getItem(PROMO_KEY) || '',
+  catalog: {
+    query: '',
+    category: 'All',
+    sort: 'featured'
+  },
   carousels: {
     sarees: 0,
     dresses: 0,
@@ -328,6 +371,10 @@ const state = {
     nightwear: 0,
     housewear: 0,
     jewellery: 0
+  },
+  checkout: {
+    shipping: null,
+    paymentMethod: 'FPX / PayNow'
   },
   activeQuickView: null,
   selectedSize: null
@@ -347,7 +394,7 @@ function setCurrency(nextCurrency) {
   try {
     localStorage.setItem(CURRENCY_KEY, state.currency);
   } catch {
-    // ignore storage errors
+    // ignore
   }
 
   document.querySelectorAll('.curr-btn').forEach((btn) => {
@@ -356,7 +403,9 @@ function setCurrency(nextCurrency) {
 
   renderCarousels();
   Object.keys(state.carousels).forEach(updateCarouselPosition);
+  renderCatalog();
   renderBag();
+  renderWishlist();
 
   if (state.activeQuickView && document.getElementById('quickViewBackdrop').classList.contains('open')) {
     document.getElementById('qvPrice').textContent = formatPrice(state.activeQuickView.price);
@@ -374,7 +423,7 @@ function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
-  }, 2600);
+  }, 2800);
 }
 
 // Render stars HTML
@@ -386,61 +435,128 @@ function renderStars(count) {
   return html;
 }
 
+function renderProductCard(item) {
+  const isWished = state.wishlist.has(item.id);
+  return `
+    <article class="product-item" data-id="${item.id}">
+      <div class="thumb">
+        <div class="hover-content">
+          <ul>
+            <li>
+              <button type="button" class="action-view" data-id="${item.id}" aria-label="Quick view ${item.title}" title="Quick View">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="action-wish ${isWished ? 'wishlisted' : ''}" data-id="${item.id}" aria-label="Wishlist ${item.title}" title="Wishlist">
+                <i class="fa-solid fa-star"></i>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="action-cart" data-id="${item.id}" aria-label="Add ${item.title} to bag" title="Add to Bag">
+                <i class="fa-solid fa-shopping-cart"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+        <img src="${item.image}" alt="${item.title}" loading="lazy" />
+      </div>
+      <div class="down-content">
+        <h4>${item.title}</h4>
+        <span class="price">${formatPrice(item.price)}</span>
+        <ul class="stars" aria-label="${item.rating} out of 5 stars">
+          ${renderStars(item.rating)}
+        </ul>
+      </div>
+    </article>
+  `;
+}
+
 // Render product cards into each carousel track
 function renderCarousels() {
   Object.keys(PRODUCTS).forEach((key) => {
     const track = document.getElementById(`track-${key}`);
     if (!track) return;
-
-    track.innerHTML = PRODUCTS[key]
-      .map((item) => {
-        const isWished = state.wishlist.has(item.id);
-        return `
-          <article class="product-item" data-id="${item.id}">
-            <div class="thumb">
-              <div class="hover-content">
-                <ul>
-                  <li>
-                    <button type="button" class="action-view" data-id="${item.id}" aria-label="Quick view ${item.title}" title="Quick View">
-                      <i class="fa-solid fa-eye"></i>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="action-wish ${isWished ? 'wishlisted' : ''}" data-id="${item.id}" aria-label="Wishlist ${item.title}" title="Wishlist">
-                      <i class="fa-solid fa-star"></i>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="action-cart" data-id="${item.id}" aria-label="Add ${item.title} to bag" title="Add to Bag">
-                      <i class="fa-solid fa-shopping-cart"></i>
-                    </button>
-                  </li>
-                </ul>
-              </div>
-              <img src="${item.image}" alt="${item.title}" loading="lazy" />
-            </div>
-            <div class="down-content">
-              <h4>${item.title}</h4>
-              <span class="price">${formatPrice(item.price)}</span>
-              <ul class="stars" aria-label="${item.rating} out of 5 stars">
-                ${renderStars(item.rating)}
-              </ul>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
+    track.innerHTML = PRODUCTS[key].map(renderProductCard).join('');
   });
 }
 
-// Determine how many cards are visible at current viewport width
+// Render Shop All / Filterable Catalog Grid
+function renderCatalog() {
+  const grid = document.getElementById('catalogGrid');
+  const countEl = document.getElementById('catalogCount');
+  if (!grid || !countEl) return;
+
+  const q = state.catalog.query.trim().toLowerCase();
+  let items = ALL_PRODUCTS.filter((item) => {
+    const catOk = state.catalog.category === 'All' || item.category === state.catalog.category;
+    const qOk =
+      !q ||
+      item.title.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q) ||
+      item.fabric.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+
+  if (state.catalog.sort === 'price-asc') {
+    items = [...items].sort((a, b) => a.price - b.price);
+  } else if (state.catalog.sort === 'price-desc') {
+    items = [...items].sort((a, b) => b.price - a.price);
+  } else if (state.catalog.sort === 'name-asc') {
+    items = [...items].sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  countEl.textContent = `Showing ${items.length} item${items.length === 1 ? '' : 's'}`;
+
+  if (items.length === 0) {
+    grid.innerHTML = `<div class="catalog-empty">No matching pieces found for "${state.catalog.query}". Try clearing your search or selecting another category.</div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(renderProductCard).join('');
+}
+
+function initCatalogFilters() {
+  const searchInput = document.getElementById('catalogSearch');
+  const sortSelect = document.getElementById('catalogSort');
+  const pillsWrap = document.getElementById('catalogPills');
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      state.catalog.query = e.target.value;
+      renderCatalog();
+    });
+  }
+
+  if (sortSelect) {
+    sortSelect.addEventListener('change', (e) => {
+      state.catalog.sort = e.target.value;
+      renderCatalog();
+    });
+  }
+
+  if (pillsWrap) {
+    pillsWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      pillsWrap.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.catalog.category = btn.dataset.category;
+      renderCatalog();
+    });
+  }
+
+  renderCatalog();
+}
+
+// Carousel Navigation
 function getVisibleCount() {
   if (window.innerWidth <= 640) return 1;
   if (window.innerWidth <= 992) return 2;
   return 3;
 }
 
-// Update carousel track transform
 function updateCarouselPosition(key) {
   const track = document.getElementById(`track-${key}`);
   if (!track || !track.children.length) return;
@@ -529,7 +645,17 @@ function closeQuickView() {
   backdrop.setAttribute('aria-hidden', 'true');
 }
 
-// Shopping Bag Drawer
+// Bag Calculations & Persistence
+function getBagTotals() {
+  const subtotalMYR = state.bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const rate = PROMO_RATES[state.promoCode] || 0;
+  const discountMYR = Math.round(subtotalMYR * rate);
+  const afterDiscount = Math.max(0, subtotalMYR - discountMYR);
+  const shippingMYR = afterDiscount === 0 ? 0 : afterDiscount >= FREE_SHIPPING_MYR ? 0 : 12;
+  const totalMYR = afterDiscount + shippingMYR;
+  return { subtotalMYR, discountMYR, shippingMYR, totalMYR };
+}
+
 function addToBag(productId, chosenSize = null) {
   const product = ALL_PRODUCTS.find((p) => p.id === productId);
   if (!product) return;
@@ -550,6 +676,7 @@ function addToBag(productId, chosenSize = null) {
     });
   }
 
+  saveJson(BAG_KEY, state.bag);
   renderBag();
   showToast(`Added "${product.title}" to your shopping bag.`);
 }
@@ -558,15 +685,51 @@ function renderBag() {
   const countEl = document.getElementById('bagCount');
   const container = document.getElementById('bagItemsContainer');
   const subtotalEl = document.getElementById('bagSubtotal');
+  const discountRow = document.getElementById('bagDiscountRow');
+  const discountEl = document.getElementById('bagDiscount');
+  const shippingEl = document.getElementById('bagShipping');
+  const totalEl = document.getElementById('bagTotal');
+  const progressEl = document.getElementById('shippingProgress');
+  const promoAppliedEl = document.getElementById('promoApplied');
+  const promoLabelEl = document.getElementById('promoLabel');
+  const promoFormEl = document.getElementById('promoForm');
 
   const totalItems = state.bag.reduce((sum, item) => sum + item.qty, 0);
-  const subtotal = state.bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const { subtotalMYR, discountMYR, shippingMYR, totalMYR } = getBagTotals();
 
   countEl.textContent = totalItems;
-  subtotalEl.textContent = formatPrice(subtotal);
+  subtotalEl.textContent = formatPrice(subtotalMYR);
+  shippingEl.textContent = shippingMYR === 0 ? 'Free' : formatPrice(shippingMYR);
+  totalEl.textContent = formatPrice(totalMYR);
+
+  if (discountMYR > 0) {
+    discountRow.hidden = false;
+    discountEl.textContent = `-${formatPrice(discountMYR)}`;
+  } else {
+    discountRow.hidden = true;
+  }
+
+  if (state.promoCode && PROMO_RATES[state.promoCode]) {
+    promoAppliedEl.hidden = false;
+    promoFormEl.hidden = true;
+    promoLabelEl.textContent = `Promo ${state.promoCode} (${Math.round(PROMO_RATES[state.promoCode] * 100)}% off) applied`;
+  } else {
+    promoAppliedEl.hidden = true;
+    promoFormEl.hidden = false;
+  }
+
+  // Free Shipping Progress Bar
+  const netMYR = Math.max(0, subtotalMYR - discountMYR);
+  const pct = Math.min(100, Math.round((netMYR / FREE_SHIPPING_MYR) * 100));
+  if (netMYR >= FREE_SHIPPING_MYR) {
+    progressEl.innerHTML = `You've unlocked <strong>Free Malaysia &amp; Singapore Shipping!</strong><div class="shipping-bar-track"><div class="shipping-bar-fill" style="width:100%"></div></div>`;
+  } else {
+    const remaining = FREE_SHIPPING_MYR - netMYR;
+    progressEl.innerHTML = `Add <strong>${formatPrice(remaining)}</strong> more for Free MY &amp; SG Shipping<div class="shipping-bar-track"><div class="shipping-bar-fill" style="width:${pct}%"></div></div>`;
+  }
 
   if (state.bag.length === 0) {
-    container.innerHTML = `<p class="drawer-empty">Your shopping bag is currently empty. Explore our sarees and ethnic dresses to begin.</p>`;
+    container.innerHTML = `<p class="drawer-empty">Your shopping bag is currently empty. Explore our sarees, dresses, and jewellery to begin.</p>`;
     return;
   }
 
@@ -600,6 +763,7 @@ function renderBag() {
       } else {
         state.bag.splice(idx, 1);
       }
+      saveJson(BAG_KEY, state.bag);
       renderBag();
     });
   });
@@ -608,6 +772,7 @@ function renderBag() {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.index);
       state.bag[idx].qty += 1;
+      saveJson(BAG_KEY, state.bag);
       renderBag();
     });
   });
@@ -616,12 +781,69 @@ function renderBag() {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.index);
       state.bag.splice(idx, 1);
+      saveJson(BAG_KEY, state.bag);
       renderBag();
     });
   });
 }
 
+// Wishlist Drawer
+function renderWishlist() {
+  const countEl = document.getElementById('wishlistCount');
+  const container = document.getElementById('wishlistItemsContainer');
+  if (!countEl || !container) return;
+
+  countEl.textContent = state.wishlist.size;
+
+  if (state.wishlist.size === 0) {
+    container.innerHTML = `<p class="drawer-empty">Your wishlist is empty. Click the star icon on any product to save your favourites.</p>`;
+    return;
+  }
+
+  const savedProducts = ALL_PRODUCTS.filter((p) => state.wishlist.has(p.id));
+  container.innerHTML = savedProducts
+    .map(
+      (item) => `
+      <div class="bag-item">
+        <img src="${item.image}" alt="${item.title}" />
+        <div class="bag-item-info">
+          <h4>${item.title}</h4>
+          <div class="bag-item-meta">${item.category} &bull; ${formatPrice(item.price)}</div>
+          <div class="bag-item-controls">
+            <button type="button" class="remove-item-btn wl-move-bag" data-id="${item.id}">Move to Bag</button>
+            <button type="button" class="remove-item-btn wl-remove" data-id="${item.id}">Remove</button>
+          </div>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  container.querySelectorAll('.wl-move-bag').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      addToBag(id);
+      state.wishlist.delete(id);
+      saveJson(WISHLIST_KEY, [...state.wishlist]);
+      renderWishlist();
+      renderCarousels();
+      renderCatalog();
+    });
+  });
+
+  container.querySelectorAll('.wl-remove').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.wishlist.delete(btn.dataset.id);
+      saveJson(WISHLIST_KEY, [...state.wishlist]);
+      renderWishlist();
+      renderCarousels();
+      renderCatalog();
+    });
+  });
+}
+
 function openBagDrawer() {
+  closeWishlistDrawer();
   document.getElementById('drawerBackdrop').classList.add('open');
   document.getElementById('bagDrawer').classList.add('open');
 }
@@ -631,11 +853,411 @@ function closeBagDrawer() {
   document.getElementById('bagDrawer').classList.remove('open');
 }
 
+function openWishlistDrawer() {
+  closeBagDrawer();
+  renderWishlist();
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('wishlistDrawer').classList.add('open');
+}
+
+function closeWishlistDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('wishlistDrawer').classList.remove('open');
+}
+
+// 3-Step Checkout Modal
+function populateCountryRegions(country) {
+  const stateSelect = document.getElementById('coState');
+  const regions = COUNTRY_REGIONS[country] || COUNTRY_REGIONS.Malaysia;
+  stateSelect.innerHTML = regions.map((r) => `<option value="${r}">${r}</option>`).join('');
+}
+
+function showCheckoutStep(stepNumber) {
+  const panes = {
+    1: document.getElementById('checkoutStep1'),
+    2: document.getElementById('checkoutStep2'),
+    3: document.getElementById('checkoutStep3'),
+    success: document.getElementById('checkoutSuccessPane')
+  };
+  Object.values(panes).forEach((p) => (p.hidden = true));
+  panes[stepNumber].hidden = false;
+
+  document.querySelectorAll('#checkoutStepsBar .c-step').forEach((el) => {
+    el.classList.toggle('active', Number(el.dataset.step) === Number(stepNumber));
+  });
+}
+
+function openCheckoutModal() {
+  if (state.bag.length === 0) {
+    showToast('Add a saree, dress, or jewellery piece before checking out.');
+    return;
+  }
+
+  closeBagDrawer();
+  const user = getSessionUser();
+  if (user) {
+    document.getElementById('coName').value = user.name || '';
+    document.getElementById('coEmail').value = user.email || '';
+    if (user.phone) document.getElementById('coPhone').value = user.phone;
+  }
+
+  populateCountryRegions(document.getElementById('coCountry').value);
+  showCheckoutStep(1);
+
+  const el = document.getElementById('checkoutBackdrop');
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+}
+
+function closeCheckoutModal() {
+  const el = document.getElementById('checkoutBackdrop');
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+}
+
+function computeOrderSummaryForReview() {
+  const { subtotalMYR, discountMYR } = getBagTotals();
+  const afterDiscount = Math.max(0, subtotalMYR - discountMYR);
+  const s = state.checkout.shipping;
+  let shippingMYR = 0;
+  if (s.deliveryMethod === 'express') {
+    shippingMYR = s.country === 'Singapore' ? 35 : 22;
+  } else if (s.deliveryMethod === 'standard' && afterDiscount < FREE_SHIPPING_MYR) {
+    shippingMYR = s.country === 'Singapore' ? 25 : 12;
+  }
+  const totalMYR = afterDiscount + shippingMYR;
+  return { subtotalMYR, discountMYR, shippingMYR, totalMYR };
+}
+
+function initCheckoutModal() {
+  const countrySelect = document.getElementById('coCountry');
+  countrySelect.addEventListener('change', (e) => {
+    populateCountryRegions(e.target.value);
+  });
+
+  // Step 1 -> Step 2
+  document.getElementById('checkoutStep1').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('coName').value.trim();
+    const email = document.getElementById('coEmail').value.trim();
+    const phone = document.getElementById('coPhone').value.trim();
+    const country = document.getElementById('coCountry').value;
+    const region = document.getElementById('coState').value;
+    const postalCode = document.getElementById('coPostal').value.trim();
+    const city = document.getElementById('coCity').value.trim();
+    const deliveryMethod = document.getElementById('coDelivery').value;
+    const address = document.getElementById('coAddress').value.trim();
+    const err = document.getElementById('coError1');
+
+    if (!name || !email.includes('@') || !phone || !postalCode || !city || !address) {
+      err.textContent = 'Please complete all shipping fields before continuing.';
+      return;
+    }
+
+    err.textContent = '';
+    state.checkout.shipping = {
+      name,
+      email,
+      phone,
+      country,
+      state: region,
+      postalCode,
+      city,
+      deliveryMethod,
+      address
+    };
+    showCheckoutStep(2);
+  });
+
+  // Payment radio toggling
+  const payWrap = document.getElementById('paymentMethods');
+  const cardBox = document.getElementById('cardDetailsBox');
+  payWrap.addEventListener('change', (e) => {
+    if (e.target.name !== 'paymentMethod') return;
+    state.checkout.paymentMethod = e.target.value;
+    payWrap.querySelectorAll('.pay-option').forEach((opt) => opt.classList.remove('active'));
+    e.target.closest('.pay-option').classList.add('active');
+    cardBox.hidden = e.target.value !== 'Credit / Debit Card';
+  });
+
+  document.getElementById('backToStep1').addEventListener('click', () => showCheckoutStep(1));
+  document.getElementById('backToStep2').addEventListener('click', () => showCheckoutStep(2));
+
+  // Step 2 -> Step 3
+  document.getElementById('checkoutStep2').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const err = document.getElementById('coError2');
+    if (state.checkout.paymentMethod === 'Credit / Debit Card') {
+      const num = document.getElementById('coCardNum').value.replace(/\s+/g, '');
+      const exp = document.getElementById('coCardExp').value.trim();
+      const cvv = document.getElementById('coCardCvv').value.trim();
+      if (num.length < 12 || !exp || cvv.length < 3) {
+        err.textContent = 'Please enter valid card details.';
+        return;
+      }
+    }
+    err.textContent = '';
+
+    const s = state.checkout.shipping;
+    const { subtotalMYR, discountMYR, shippingMYR, totalMYR } = computeOrderSummaryForReview();
+    const itemsHtml = state.bag
+      .map(
+        (item) => `
+        <div class="review-item-line">
+          <span>${item.title} (${item.size}) &times; ${item.qty}</span>
+          <strong>${formatPrice(item.price * item.qty)}</strong>
+        </div>`
+      )
+      .join('');
+
+    document.getElementById('checkoutReviewBox').innerHTML = `
+      <h4>Delivery To</h4>
+      <p style="margin-bottom:12px;">
+        <strong>${s.name}</strong> &bull; ${s.phone}<br />
+        ${s.address}, ${s.postalCode} ${s.city}, ${s.state}, ${s.country}<br />
+        <em>Payment: ${state.checkout.paymentMethod}</em>
+      </p>
+      <h4>Order Items</h4>
+      ${itemsHtml}
+      <div class="review-item-line"><span>Subtotal</span><span>${formatPrice(subtotalMYR)}</span></div>
+      ${discountMYR > 0 ? `<div class="review-item-line"><span>Promo (${state.promoCode})</span><span>-${formatPrice(discountMYR)}</span></div>` : ''}
+      <div class="review-item-line"><span>Shipping</span><span>${shippingMYR === 0 ? 'Free' : formatPrice(shippingMYR)}</span></div>
+      <div class="review-item-line" style="border-bottom:none;font-size:15px;"><strong>Grand Total</strong><strong>${formatPrice(totalMYR)}</strong></div>
+    `;
+
+    showCheckoutStep(3);
+  });
+
+  // Place Order -> Backend API + localStorage fallback
+  document.getElementById('placeOrderBtn').addEventListener('click', async () => {
+    const err = document.getElementById('coError3');
+    const btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.textContent = 'Placing Order...';
+    err.textContent = '';
+
+    const payload = {
+      items: state.bag.map((i) => ({ id: i.id, size: i.size, qty: i.qty })),
+      promoCode: state.promoCode || '',
+      currency: state.currency,
+      shipping: state.checkout.shipping,
+      paymentMethod: state.checkout.paymentMethod
+    };
+
+    let createdOrder = null;
+    try {
+      const resp = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        createdOrder = data.order;
+      }
+    } catch {
+      // Fallback to localStorage if static host
+    }
+
+    if (!createdOrder) {
+      const totals = computeOrderSummaryForReview();
+      const localOrders = loadJson(ORDERS_KEY, []);
+      createdOrder = {
+        orderId: `ZV-2026-${1001 + localOrders.length}`,
+        status: 'Confirmed & Preparing',
+        createdAt: new Date().toISOString(),
+        currency: state.currency,
+        promoCode: state.promoCode || null,
+        subtotalMYR: totals.subtotalMYR,
+        discountMYR: totals.discountMYR,
+        shippingMYR: totals.shippingMYR,
+        totalMYR: totals.totalMYR,
+        items: state.bag.map((i) => ({ ...i, priceMYR: i.price })),
+        customer: {
+          name: state.checkout.shipping.name,
+          email: state.checkout.shipping.email,
+          phone: state.checkout.shipping.phone
+        },
+        shipping: state.checkout.shipping,
+        paymentMethod: state.checkout.paymentMethod
+      };
+    }
+
+    // Cache locally for instant account & tracker lookup
+    const cachedOrders = loadJson(ORDERS_KEY, []);
+    if (!cachedOrders.some((o) => o.orderId === createdOrder.orderId)) {
+      cachedOrders.unshift(createdOrder);
+      saveJson(ORDERS_KEY, cachedOrders);
+    }
+
+    state.bag = [];
+    saveJson(BAG_KEY, []);
+    renderBag();
+
+    btn.disabled = false;
+    btn.textContent = 'Place Order';
+
+    document.getElementById('orderSuccessBox').innerHTML = `
+      <i class="fa-solid fa-circle-check"></i>
+      <h3>Thank You, ${createdOrder.customer.name.split(' ')[0]}!</h3>
+      <p>Your ZariVastra order has been confirmed.</p>
+      <div class="order-id-pill">${createdOrder.orderId}</div>
+      <p style="margin-bottom:18px; color:var(--ink-muted);">
+        Total Paid: <strong>${formatPrice(createdOrder.totalMYR)}</strong> &bull; Delivering to ${createdOrder.shipping.city}, ${createdOrder.shipping.country}
+      </p>
+      <button type="button" class="qv-add-btn" id="trackNewOrderBtn" data-order-id="${createdOrder.orderId}">Track This Order</button>
+    `;
+
+    document.getElementById('trackNewOrderBtn').addEventListener('click', (ev) => {
+      const oid = ev.target.dataset.orderId;
+      closeCheckoutModal();
+      openTrackOrderModal(oid);
+    });
+
+    showCheckoutStep('success');
+    showToast(`Order ${createdOrder.orderId} confirmed!`);
+  });
+
+  document.getElementById('closeCheckout').addEventListener('click', closeCheckoutModal);
+  document.getElementById('checkoutBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'checkoutBackdrop') closeCheckoutModal();
+  });
+}
+
+// My Account & Order History Modal
+async function openAccountModal() {
+  const user = getSessionUser();
+  if (!user) return openSignInModal();
+
+  document.getElementById('accountProfileMeta').textContent = `${user.name} • ${user.email}`;
+  const listEl = document.getElementById('accountOrdersList');
+  listEl.innerHTML = '<p class="drawer-empty" style="padding:20px;">Loading orders...</p>';
+
+  const el = document.getElementById('accountBackdrop');
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+
+  let orders = loadJson(ORDERS_KEY, []).filter(
+    (o) => o.customer && o.customer.email.toLowerCase() === user.email.toLowerCase()
+  );
+
+  try {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const resp = await fetch(`/api/orders?email=${encodeURIComponent(user.email)}`, { headers });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data.orders) && data.orders.length > 0) {
+        orders = data.orders;
+      }
+    }
+  } catch {
+    // use cached local orders
+  }
+
+  if (orders.length === 0) {
+    listEl.innerHTML = `<p class="drawer-empty" style="padding:24px;">You haven't placed any orders yet.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = orders
+    .map(
+      (o) => `
+      <div class="order-card">
+        <div class="order-card-top">
+          <strong>${o.orderId}</strong>
+          <span class="order-status-badge">${o.status}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:6px;">
+          ${new Date(o.createdAt).toLocaleDateString()} &bull; ${o.shipping.city}, ${o.shipping.country} &bull; ${o.paymentMethod}
+        </div>
+        <div style="font-size:13px;">
+          ${o.items.map((i) => `${i.title} &times; ${i.qty}`).join(', ')}
+        </div>
+        <div style="margin-top:8px;font-weight:700;font-size:14px;">
+          Total: ${formatPrice(o.totalMYR)}
+        </div>
+      </div>`
+    )
+    .join('');
+}
+
+function closeAccountModal() {
+  const el = document.getElementById('accountBackdrop');
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+}
+
+// Track Order Modal
+async function lookupOrder(orderId) {
+  const resultEl = document.getElementById('trackOrderResult');
+  const cleanId = orderId.trim().toUpperCase();
+  if (!cleanId) return;
+
+  resultEl.innerHTML = '<p style="color:var(--ink-muted);">Checking order status...</p>';
+  let order = null;
+
+  try {
+    const resp = await fetch(`/api/orders/track/${encodeURIComponent(cleanId)}`);
+    if (resp.ok) {
+      const data = await resp.json();
+      order = data.order;
+    }
+  } catch {
+    // fallback below
+  }
+
+  if (!order) {
+    const localOrders = loadJson(ORDERS_KEY, []);
+    order = localOrders.find((o) => o.orderId.toUpperCase() === cleanId) || null;
+  }
+
+  if (!order) {
+    resultEl.innerHTML = `<p class="auth-error">No order found for ID <strong>${cleanId}</strong>. Please double-check your confirmation code.</p>`;
+    return;
+  }
+
+  resultEl.innerHTML = `
+    <div class="order-card">
+      <div class="order-card-top">
+        <strong>${order.orderId}</strong>
+        <span class="order-status-badge">${order.status}</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-muted);">
+        Destination: ${order.shipping.city}, ${order.shipping.country} &bull; Total: ${formatPrice(order.totalMYR)}
+      </p>
+      <div class="track-timeline">
+        <div class="track-step"><strong>Order Placed</strong><span>Confirmed via ${order.paymentMethod}</span></div>
+        <div class="track-step"><strong>Quality Check &amp; Boutique Packing</strong><span>In progress at ZariVastra Atelier</span></div>
+        <div class="track-step"><strong>Courier Dispatch</strong><span>Pending handover (MY &amp; SG Express)</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function openTrackOrderModal(prefillId = '') {
+  const el = document.getElementById('trackOrderBackdrop');
+  const input = document.getElementById('trackOrderInput');
+  document.getElementById('trackOrderResult').innerHTML = '';
+  if (prefillId) {
+    input.value = prefillId;
+    lookupOrder(prefillId);
+  }
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+}
+
+function closeTrackOrderModal() {
+  const el = document.getElementById('trackOrderBackdrop');
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+}
+
 // Sticky Header & Active Scroll Spy
 function initHeaderBehavior() {
   const header = document.getElementById('header');
   const navLinks = document.querySelectorAll('.nav > li > a[href^="#"]');
-  const sections = ['top', 'sarees', 'dresses', 'womens', 'nightwear', 'housewear', 'jewellery', 'explore']
+  const sections = ['top', 'sarees', 'dresses', 'womens', 'nightwear', 'housewear', 'jewellery', 'catalog', 'explore']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -662,6 +1284,7 @@ function initHeaderBehavior() {
       nightwear: '#nightwear',
       housewear: '#nightwear',
       jewellery: '#jewellery',
+      catalog: '#explore',
       explore: '#explore'
     };
     const activeHref = groupMap[currentId] || '#top';
@@ -674,7 +1297,6 @@ function initHeaderBehavior() {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Mobile Menu Trigger
   const menuTrigger = document.getElementById('menuTrigger');
   const mainNav = document.getElementById('mainNav');
 
@@ -683,7 +1305,6 @@ function initHeaderBehavior() {
     mainNav.classList.toggle('mobile-open');
   });
 
-  // Mobile Submenu Accordion
   document.querySelectorAll('.nav > li.submenu > a').forEach((trigger) => {
     trigger.addEventListener('click', (e) => {
       if (window.innerWidth <= 960) {
@@ -693,7 +1314,6 @@ function initHeaderBehavior() {
     });
   });
 
-  // Close mobile nav when clicking an anchor link
   mainNav.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener('click', () => {
       menuTrigger.classList.remove('active');
@@ -717,13 +1337,15 @@ function initProductActions() {
       const product = ALL_PRODUCTS.find((p) => p.id === id);
       if (state.wishlist.has(id)) {
         state.wishlist.delete(id);
-        wishBtn.classList.remove('wishlisted');
         showToast(`Removed "${product.title}" from wishlist.`);
       } else {
         state.wishlist.add(id);
-        wishBtn.classList.add('wishlisted');
         showToast(`Saved "${product.title}" to wishlist.`);
       }
+      saveJson(WISHLIST_KEY, [...state.wishlist]);
+      renderWishlist();
+      renderCarousels();
+      renderCatalog();
       return;
     }
 
@@ -739,7 +1361,7 @@ function initNewsletter() {
   const form = document.getElementById('subscribeForm');
   const feedback = document.getElementById('subscribeFeedback');
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('subName').value.trim();
     const email = document.getElementById('subEmail').value.trim();
@@ -749,49 +1371,34 @@ function initNewsletter() {
       return;
     }
 
+    try {
+      await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email })
+      });
+    } catch {
+      // ignore on static host
+    }
+
     feedback.textContent = `Welcome, ${name}! Use code ZARI30 at checkout for 30% off your first order.`;
     showToast('Subscribed! Code ZARI30 unlocked for 30% off.');
     form.reset();
   });
 }
 
-// Authentication Modals (Sign In / Sign Up) with localStorage demo session
-const AUTH_USERS_KEY = 'zarivastra_users';
-const AUTH_SESSION_KEY = 'zarivastra_session';
-
-function getStoredUsers() {
-  try {
-    return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-function saveStoredUsers(users) {
-  try {
-    localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
+// Authentication Modals (API + localStorage fallback)
 function getSessionUser() {
-  try {
-    return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
-  } catch {
-    return null;
-  }
+  return loadJson(AUTH_SESSION_KEY, null);
 }
 
-function setSessionUser(user) {
-  try {
-    if (user) {
-      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
-    } else {
-      localStorage.removeItem(AUTH_SESSION_KEY);
-    }
-  } catch {
-    // ignore
+function setSessionUser(user, token = null) {
+  if (user) {
+    saveJson(AUTH_SESSION_KEY, user);
+    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    localStorage.removeItem(AUTH_TOKEN_KEY);
   }
 }
 
@@ -845,9 +1452,10 @@ function closeSignUpModal() {
 function initAuthModals() {
   updateAuthUI();
 
-  // Header & Footer openers
   document.getElementById('openSignInBtn').addEventListener('click', openSignInModal);
   document.getElementById('openSignUpBtn').addEventListener('click', openSignUpModal);
+  document.getElementById('openAccountBtn').addEventListener('click', openAccountModal);
+
   document.querySelectorAll('.js-open-signin').forEach((btn) =>
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -861,7 +1469,6 @@ function initAuthModals() {
     })
   );
 
-  // Closers & backdrop click
   document.getElementById('closeSignIn').addEventListener('click', closeSignInModal);
   document.getElementById('closeSignUp').addEventListener('click', closeSignUpModal);
   document.getElementById('signInBackdrop').addEventListener('click', (e) => {
@@ -871,11 +1478,9 @@ function initAuthModals() {
     if (e.target.id === 'signUpBackdrop') closeSignUpModal();
   });
 
-  // Switch between Sign In & Sign Up
   document.getElementById('switchToSignUp').addEventListener('click', openSignUpModal);
   document.getElementById('switchToSignIn').addEventListener('click', openSignInModal);
 
-  // Password visibility toggles
   document.querySelectorAll('.toggle-password').forEach((btn) => {
     btn.addEventListener('click', () => {
       const input = document.getElementById(btn.dataset.target);
@@ -890,7 +1495,6 @@ function initAuthModals() {
     });
   });
 
-  // Forgot password helper
   document.getElementById('forgotPasswordBtn').addEventListener('click', () => {
     const email = document.getElementById('signInEmail').value.trim();
     if (!email || !email.includes('@')) {
@@ -903,7 +1507,7 @@ function initAuthModals() {
   });
 
   // Sign Up Form submit
-  document.getElementById('signUpForm').addEventListener('submit', (e) => {
+  document.getElementById('signUpForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('signUpName').value.trim();
     const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
@@ -912,35 +1516,39 @@ function initAuthModals() {
     const confirm = document.getElementById('signUpConfirm').value;
     const errorEl = document.getElementById('signUpError');
 
-    if (!name) {
-      errorEl.textContent = 'Please enter your full name.';
-      return;
-    }
-    if (!email || !email.includes('@')) {
-      errorEl.textContent = 'Please enter a valid email address.';
-      return;
-    }
-    if (password.length < 6) {
-      errorEl.textContent = 'Password must be at least 6 characters.';
-      return;
-    }
-    if (password !== confirm) {
-      errorEl.textContent = 'Passwords do not match.';
-      return;
+    if (!name) return (errorEl.textContent = 'Please enter your full name.');
+    if (!email || !email.includes('@')) return (errorEl.textContent = 'Please enter a valid email address.');
+    if (password.length < 6) return (errorEl.textContent = 'Password must be at least 6 characters.');
+    if (password !== confirm) return (errorEl.textContent = 'Passwords do not match.');
+
+    let userObj = null;
+    let token = null;
+    try {
+      const resp = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone, password })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errorEl.textContent = data.error || 'Could not create account.';
+        return;
+      }
+      userObj = data.user;
+      token = data.token;
+    } catch {
+      const users = loadJson(AUTH_USERS_KEY, []);
+      if (users.some((u) => u.email === email)) {
+        errorEl.textContent = 'An account with this email already exists. Please sign in.';
+        return;
+      }
+      userObj = { name, email, phone };
+      users.push({ ...userObj, password });
+      saveJson(AUTH_USERS_KEY, users);
     }
 
-    const users = getStoredUsers();
-    if (users.some((u) => u.email === email)) {
-      errorEl.textContent = 'An account with this email already exists. Please sign in.';
-      return;
-    }
-
-    const newUser = { name, email, phone, password };
-    users.push(newUser);
-    saveStoredUsers(users);
-    setSessionUser({ name, email });
+    setSessionUser(userObj, token);
     updateAuthUI();
-
     errorEl.textContent = '';
     e.target.reset();
     closeSignUpModal();
@@ -948,40 +1556,46 @@ function initAuthModals() {
   });
 
   // Sign In Form submit
-  document.getElementById('signInForm').addEventListener('submit', (e) => {
+  document.getElementById('signInForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('signInEmail').value.trim().toLowerCase();
     const password = document.getElementById('signInPassword').value;
     const errorEl = document.getElementById('signInError');
 
-    if (!email || !email.includes('@')) {
-      errorEl.textContent = 'Please enter a valid email address.';
-      return;
-    }
-    if (!password) {
-      errorEl.textContent = 'Please enter your password.';
-      return;
+    if (!email || !email.includes('@')) return (errorEl.textContent = 'Please enter a valid email address.');
+    if (!password) return (errorEl.textContent = 'Please enter your password.');
+
+    let userObj = null;
+    let token = null;
+    try {
+      const resp = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errorEl.textContent = data.error || 'Invalid email or password.';
+        return;
+      }
+      userObj = data.user;
+      token = data.token;
+    } catch {
+      const users = loadJson(AUTH_USERS_KEY, []);
+      const match = users.find((u) => u.email === email && u.password === password);
+      if (!match) {
+        errorEl.textContent = 'Invalid email or password.';
+        return;
+      }
+      userObj = { name: match.name, email: match.email, phone: match.phone };
     }
 
-    const users = getStoredUsers();
-    const match = users.find((u) => u.email === email && u.password === password);
-
-    if (users.length > 0 && !match) {
-      const emailExists = users.some((u) => u.email === email);
-      errorEl.textContent = emailExists
-        ? 'Incorrect password. Please try again.'
-        : 'No account found with this email. Please create an account.';
-      return;
-    }
-
-    const displayName = match ? match.name : email.split('@')[0];
-    setSessionUser({ name: displayName, email });
+    setSessionUser(userObj, token);
     updateAuthUI();
-
     errorEl.textContent = '';
     e.target.reset();
     closeSignInModal();
-    showToast(`Signed in as ${displayName.split(' ')[0]}. Welcome back!`);
+    showToast(`Signed in as ${userObj.name.split(' ')[0]}. Welcome back!`);
   });
 
   // Sign Out
@@ -996,11 +1610,14 @@ function initAuthModals() {
 document.addEventListener('DOMContentLoaded', () => {
   renderCarousels();
   initCarousels();
+  initCatalogFilters();
   initHeaderBehavior();
   initProductActions();
   initNewsletter();
   initAuthModals();
+  initCheckoutModal();
   renderBag();
+  renderWishlist();
 
   // Currency Switcher (MYR / SGD)
   document.querySelectorAll('.curr-btn').forEach((btn) => {
@@ -1021,17 +1638,58 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Bag Drawer controls
+  // Bag & Wishlist Drawers
   document.getElementById('openBagBtn').addEventListener('click', openBagDrawer);
   document.getElementById('closeBagBtn').addEventListener('click', closeBagDrawer);
-  document.getElementById('drawerBackdrop').addEventListener('click', closeBagDrawer);
-  document.getElementById('checkoutBtn').addEventListener('click', () => {
-    if (state.bag.length === 0) {
-      showToast('Add a saree or dress to your bag before checking out.');
+  document.getElementById('openWishlistBtn').addEventListener('click', openWishlistDrawer);
+  document.getElementById('closeWishlistBtn').addEventListener('click', closeWishlistDrawer);
+  document.getElementById('drawerBackdrop').addEventListener('click', () => {
+    closeBagDrawer();
+    closeWishlistDrawer();
+  });
+  document.getElementById('checkoutBtn').addEventListener('click', openCheckoutModal);
+
+  // Promo Code Controls
+  document.getElementById('promoForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    if (!PROMO_RATES[code]) {
+      showToast('Invalid promo code. Try ZARI30 or WELCOME10.');
       return;
     }
-    showToast('Thank you! Proceeding to ZariVastra secure checkout...');
-    closeBagDrawer();
+    state.promoCode = code;
+    localStorage.setItem(PROMO_KEY, code);
+    document.getElementById('promoInput').value = '';
+    renderBag();
+    showToast(`Promo code ${code} applied!`);
+  });
+
+  document.getElementById('removePromoBtn').addEventListener('click', () => {
+    state.promoCode = '';
+    localStorage.removeItem(PROMO_KEY);
+    renderBag();
+    showToast('Promo code removed.');
+  });
+
+  // Account & Track Order Modals
+  document.getElementById('closeAccount').addEventListener('click', closeAccountModal);
+  document.getElementById('accountBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'accountBackdrop') closeAccountModal();
+  });
+
+  document.querySelectorAll('.js-open-track').forEach((btn) =>
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openTrackOrderModal();
+    })
+  );
+  document.getElementById('closeTrackOrder').addEventListener('click', closeTrackOrderModal);
+  document.getElementById('trackOrderBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'trackOrderBackdrop') closeTrackOrderModal();
+  });
+  document.getElementById('trackOrderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    lookupOrder(document.getElementById('trackOrderInput').value);
   });
 
   // Escape key closes overlays
@@ -1039,8 +1697,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') {
       closeQuickView();
       closeBagDrawer();
+      closeWishlistDrawer();
       closeSignInModal();
       closeSignUpModal();
+      closeCheckoutModal();
+      closeAccountModal();
+      closeTrackOrderModal();
     }
   });
 });

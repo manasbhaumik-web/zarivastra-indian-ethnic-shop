@@ -60,6 +60,7 @@
             <li class="submenu">
               <a href="#explore">Explore</a>
               <ul>
+                <li><a href="#catalog">Shop All &amp; Search</a></li>
                 <li><a href="#explore">Handloom Craft</a></li>
                 <li><a href="#social">Style Lookbook</a></li>
                 <li><a href="#subscribe">Boutique &amp; Newsletter</a></li>
@@ -73,7 +74,10 @@
           </div>
 
           <div class="auth-user" id="authUser" hidden>
-            <span class="auth-greeting" id="authGreeting"></span>
+            <button type="button" class="auth-greeting-btn" id="openAccountBtn" title="My Account &amp; Orders">
+              <i class="fa-regular fa-user"></i>
+              <span id="authGreeting"></span>
+            </button>
             <button type="button" class="auth-link" id="signOutBtn">Sign Out</button>
           </div>
 
@@ -81,6 +85,11 @@
             <button type="button" class="curr-btn active" data-currency="MYR">MYR</button>
             <button type="button" class="curr-btn" data-currency="SGD">SGD</button>
           </div>
+
+          <button class="bag-btn" id="openWishlistBtn" aria-label="Open Wishlist" title="Saved Wishlist">
+            <i class="fa-regular fa-heart"></i>
+            <span class="bag-count" id="wishlistCount">0</span>
+          </button>
 
           <button class="bag-btn" id="openBagBtn" aria-label="Open Shopping Bag" title="Shopping Bag">
             <i class="fa-solid fa-bag-shopping"></i>
@@ -346,6 +355,49 @@
   </section>
 
   <!-- =====================================================================
+       3G. Shop All & Filterable Catalog (#catalog)
+       ===================================================================== -->
+  <section class="product-section" id="catalog">
+    <div class="container">
+      <div class="section-heading catalog-heading-row">
+        <div>
+          <h2>Shop All Collections</h2>
+          <span>Search, filter, and sort across all 24 handcrafted sarees, dresses, nightwear, housewear &amp; jewellery.</span>
+        </div>
+        <span class="catalog-count" id="catalogCount">Showing 24 items</span>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="catalog-search-wrap">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" id="catalogSearch" placeholder="Search Banarasi, Kundan, Cotton Nighty, Anarkali..." aria-label="Search products" />
+        </div>
+        <div class="catalog-sort-wrap">
+          <label for="catalogSort" class="sr-only">Sort products</label>
+          <select id="catalogSort">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A &ndash; Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="catalog-pills" id="catalogPills" role="tablist" aria-label="Filter by category">
+        <button type="button" class="pill-btn active" data-category="All">All (24)</button>
+        <button type="button" class="pill-btn" data-category="Sarees">Sarees</button>
+        <button type="button" class="pill-btn" data-category="Indian Dresses">Indian Dresses</button>
+        <button type="button" class="pill-btn" data-category="Women's Ethnic">Women's Ethnic</button>
+        <button type="button" class="pill-btn" data-category="Night Dresses">Night Dresses</button>
+        <button type="button" class="pill-btn" data-category="General Housewear">General Housewear</button>
+        <button type="button" class="pill-btn" data-category="Indian Jewellery">Indian Jewellery</button>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
        4. Explore Our Craft Section (#explore)
        ===================================================================== -->
   <section id="explore">
@@ -560,9 +612,9 @@
           <h4>Help &amp; Information</h4>
           <ul>
             <li><a href="#subscribe">Help &amp; Care Guide</a></li>
-            <li><a href="#subscribe">FAQ's</a></li>
-            <li><a href="#subscribe">Worldwide Shipping</a></li>
-            <li><a href="#subscribe">Track Your Order</a></li>
+            <li><a href="#catalog">Browse Full Catalog</a></li>
+            <li><a href="#subscribe">MY &amp; SG Shipping</a></li>
+            <li><a href="javascript:void(0)" class="js-open-track">Track Your Order</a></li>
           </ul>
         </div>
       </div>
@@ -618,15 +670,237 @@
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
+    <div class="shipping-progress" id="shippingProgress"></div>
     <div class="drawer-items" id="bagItemsContainer"></div>
     <div class="drawer-footer">
+      <form class="promo-form" id="promoForm">
+        <input type="text" id="promoInput" placeholder="Promo code (e.g. ZARI30)" aria-label="Promo code" />
+        <button type="submit" id="applyPromoBtn">Apply</button>
+      </form>
+      <div class="promo-applied" id="promoApplied" hidden>
+        <span id="promoLabel"></span>
+        <button type="button" id="removePromoBtn">Remove</button>
+      </div>
+      <div class="drawer-summary-rows">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="bagSubtotal">RM 0</span>
+        </div>
+        <div class="summary-row discount" id="bagDiscountRow" hidden>
+          <span>Discount</span>
+          <span id="bagDiscount">-RM 0</span>
+        </div>
+        <div class="summary-row">
+          <span>Est. Shipping</span>
+          <span id="bagShipping">Free</span>
+        </div>
+      </div>
       <div class="drawer-subtotal">
-        <span>Subtotal</span>
-        <span id="bagSubtotal">RM 0</span>
+        <span>Total</span>
+        <span id="bagTotal">RM 0</span>
       </div>
       <button class="qv-add-btn" id="checkoutBtn">Proceed To Checkout</button>
     </div>
   </aside>
+
+  <!-- =====================================================================
+       Slide-Over Wishlist Drawer
+       ===================================================================== -->
+  <aside class="bag-drawer" id="wishlistDrawer" aria-label="Saved Wishlist">
+    <div class="drawer-header">
+      <h3>Saved Wishlist</h3>
+      <button class="drawer-close" id="closeWishlistBtn" aria-label="Close Wishlist">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-items" id="wishlistItemsContainer"></div>
+  </aside>
+
+  <!-- =====================================================================
+       3-Step Checkout Modal
+       ===================================================================== -->
+  <div class="modal-backdrop" id="checkoutBackdrop" aria-hidden="true">
+    <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button class="modal-close" id="closeCheckout" aria-label="Close Checkout">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="checkout-header">
+        <h3 id="checkoutTitle">Secure Checkout</h3>
+        <div class="checkout-steps-bar" id="checkoutStepsBar">
+          <span class="c-step active" data-step="1">1. Shipping</span>
+          <span class="c-step" data-step="2">2. Payment</span>
+          <span class="c-step" data-step="3">3. Confirm</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Shipping -->
+      <form class="checkout-step-pane" id="checkoutStep1">
+        <div class="checkout-two-col">
+          <div class="form-group">
+            <label for="coName">Full Name</label>
+            <input type="text" id="coName" required placeholder="Ananya Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="coEmail">Email Address</label>
+            <input type="email" id="coEmail" required placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="checkout-two-col">
+          <div class="form-group">
+            <label for="coPhone">Mobile Number</label>
+            <input type="tel" id="coPhone" required placeholder="+60 12-345 6789" />
+          </div>
+          <div class="form-group">
+            <label for="coCountry">Country</label>
+            <select id="coCountry">
+              <option value="Malaysia">Malaysia</option>
+              <option value="Singapore">Singapore</option>
+            </select>
+          </div>
+        </div>
+        <div class="checkout-two-col">
+          <div class="form-group">
+            <label for="coState">State / Region</label>
+            <select id="coState"></select>
+          </div>
+          <div class="form-group">
+            <label for="coPostal">Postal Code</label>
+            <input type="text" id="coPostal" required placeholder="59000" />
+          </div>
+        </div>
+        <div class="checkout-two-col">
+          <div class="form-group">
+            <label for="coCity">City / District</label>
+            <input type="text" id="coCity" required placeholder="Kuala Lumpur" />
+          </div>
+          <div class="form-group">
+            <label for="coDelivery">Delivery Method</label>
+            <select id="coDelivery">
+              <option value="standard">Standard Courier (3-5 Days)</option>
+              <option value="express">Express Next-Day Air</option>
+              <option value="pickup">Boutique Pickup (KL Bangsar / SG Arab St)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="coAddress">Street Address</label>
+          <input type="text" id="coAddress" required placeholder="No. 18, Jalan Telawi, Bangsar" />
+        </div>
+        <p class="auth-error" id="coError1"></p>
+        <button type="submit" class="qv-add-btn">Continue to Payment</button>
+      </form>
+
+      <!-- Step 2: Payment -->
+      <form class="checkout-step-pane" id="checkoutStep2" hidden>
+        <div class="payment-methods" id="paymentMethods">
+          <label class="pay-option active">
+            <input type="radio" name="paymentMethod" value="FPX / PayNow" checked />
+            <div>
+              <strong>FPX Online Banking (MY) / PayNow (SG)</strong>
+              <span>Instant verified bank transfer</span>
+            </div>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="Credit / Debit Card" />
+            <div>
+              <strong>Visa / Mastercard</strong>
+              <span>Encrypted card checkout</span>
+            </div>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="e-Wallet (TnG / GrabPay)" />
+            <div>
+              <strong>Touch 'n Go eWallet / GrabPay</strong>
+              <span>Quick mobile wallet approval</span>
+            </div>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="Cash on Delivery" />
+            <div>
+              <strong>Cash on Delivery (COD)</strong>
+              <span>Pay upon parcel arrival</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="card-details-box" id="cardDetailsBox" hidden>
+          <div class="form-group">
+            <label for="coCardNum">Card Number</label>
+            <input type="text" id="coCardNum" maxlength="19" placeholder="4532 1234 5678 9010" />
+          </div>
+          <div class="checkout-two-col">
+            <div class="form-group">
+              <label for="coCardExp">Expiry (MM/YY)</label>
+              <input type="text" id="coCardExp" maxlength="5" placeholder="08/29" />
+            </div>
+            <div class="form-group">
+              <label for="coCardCvv">CVV</label>
+              <input type="password" id="coCardCvv" maxlength="4" placeholder="123" />
+            </div>
+          </div>
+        </div>
+
+        <p class="auth-error" id="coError2"></p>
+        <div class="checkout-btn-row">
+          <button type="button" class="btn-secondary-outline" id="backToStep1">Back</button>
+          <button type="submit" class="qv-add-btn">Review Order</button>
+        </div>
+      </form>
+
+      <!-- Step 3: Review & Place Order -->
+      <div class="checkout-step-pane" id="checkoutStep3" hidden>
+        <div class="review-box" id="checkoutReviewBox"></div>
+        <p class="auth-error" id="coError3"></p>
+        <div class="checkout-btn-row">
+          <button type="button" class="btn-secondary-outline" id="backToStep2">Back</button>
+          <button type="button" class="qv-add-btn" id="placeOrderBtn">Place Order</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Order Confirmed Receipt -->
+      <div class="checkout-step-pane" id="checkoutSuccessPane" hidden>
+        <div class="order-success-box" id="orderSuccessBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       My Account & Order History Modal
+       ===================================================================== -->
+  <div class="modal-backdrop" id="accountBackdrop" aria-hidden="true">
+    <div class="account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <button class="modal-close" id="closeAccount" aria-label="Close Account">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="auth-modal-header">
+        <h3 id="accountTitle">My Account</h3>
+        <span id="accountProfileMeta"></span>
+      </div>
+      <h4 class="account-section-title">Order History</h4>
+      <div class="account-orders-list" id="accountOrdersList"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Track Order Modal
+       ===================================================================== -->
+  <div class="modal-backdrop" id="trackOrderBackdrop" aria-hidden="true">
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="trackOrderTitle">
+      <button class="modal-close" id="closeTrackOrder" aria-label="Close Order Tracker">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="auth-modal-header">
+        <h3 id="trackOrderTitle">Track Your Order</h3>
+        <span>Enter your ZariVastra Order ID (e.g. ZV-2026-1001)</span>
+      </div>
+      <form class="promo-form" id="trackOrderForm">
+        <input type="text" id="trackOrderInput" placeholder="ZV-2026-1001" required />
+        <button type="submit">Track</button>
+      </form>
+      <div class="track-result" id="trackOrderResult"></div>
+    </div>
+  </div>
 
   <!-- =====================================================================
        Sign In Modal

@@ -1,0 +1,13 @@
+{
+  "name": "zarivastra-ecommerce",
+  "version": "1.0.0",
+  "description": "ZariVastra — Indian Dresses, Sarees, Nightwear, Housewear & Jewellery Online Store (Malaysia & Singapore)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
