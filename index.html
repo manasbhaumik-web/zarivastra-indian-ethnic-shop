@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZariVastra — Indian Dresses, Sarees &amp; Women's Ethnic Boutique</title>
+  <meta name="description" content="Discover handcrafted Indian sarees, festive Anarkalis, bridal lehengas, and everyday women's ethnic wear at ZariVastra." />
+
+  <!-- Google Font: Poppins (Exact Hexashop Typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Storefront Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. Header / Sticky Navigation Bar
+       ===================================================================== -->
+  <header class="header-area" id="header">
+    <div class="container" style="height: 100%;">
+      <nav class="main-nav" aria-label="Main Navigation">
+        <!-- Brand Logo -->
+        <a href="#top" class="logo">
+          <svg class="logo-hex" viewBox="0 0 56 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="28,2 54,17 54,47 28,62 2,47 2,17" fill="#5C1A26" />
+            <text x="28" y="42" text-anchor="middle" fill="#ffffff" font-family="Poppins, sans-serif" font-weight="800" font-size="28">Z</text>
+          </svg>
+          <span class="logo-text">
+            <span class="logo-title">ZARIVASTRA</span>
+            <span class="logo-sub">ETHNIC BOUTIQUE</span>
+          </span>
+        </a>
+
+        <!-- Navigation Menu & Shopping Bag -->
+        <div class="header-right">
+          <ul class="nav" id="mainNav">
+            <li><a href="#top" class="active">Home</a></li>
+            <li class="submenu">
+              <a href="#sarees">Ethnic Wear</a>
+              <ul>
+                <li><a href="#sarees">Sarees</a></li>
+                <li><a href="#dresses">Indian Dresses</a></li>
+                <li><a href="#womens">Women's Kurtis &amp; Sets</a></li>
+              </ul>
+            </li>
+            <li class="submenu">
+              <a href="#nightwear">Night &amp; Lounge</a>
+              <ul>
+                <li><a href="#nightwear">Night Dresses</a></li>
+                <li><a href="#housewear">General Housewear</a></li>
+              </ul>
+            </li>
+            <li><a href="#jewellery">Jewellery</a></li>
+            <li class="submenu">
+              <a href="#explore">Explore</a>
+              <ul>
+                <li><a href="#explore">Handloom Craft</a></li>
+                <li><a href="#social">Style Lookbook</a></li>
+                <li><a href="#subscribe">Boutique &amp; Newsletter</a></li>
+              </ul>
+            </li>
+          </ul>
+
+          <div class="auth-actions" id="authActions">
+            <button type="button" class="auth-link" id="openSignInBtn">Sign In</button>
+            <button type="button" class="auth-btn-outline" id="openSignUpBtn">Sign Up</button>
+          </div>
+
+          <div class="auth-user" id="authUser" hidden>
+            <span class="auth-greeting" id="authGreeting"></span>
+            <button type="button" class="auth-link" id="signOutBtn">Sign Out</button>
+          </div>
+
+          <div class="currency-switch" role="group" aria-label="Select Currency">
+            <button type="button" class="curr-btn active" data-currency="MYR">MYR</button>
+            <button type="button" class="curr-btn" data-currency="SGD">SGD</button>
+          </div>
+
+          <button class="bag-btn" id="openBagBtn" aria-label="Open Shopping Bag" title="Shopping Bag">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="bag-count" id="bagCount">0</span>
+          </button>
+
+          <button class="menu-trigger" id="menuTrigger" aria-label="Toggle Navigation Menu">
+            <span></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. Hero / Main Banner (50/50 Asymmetric 5-Tile Grid)
+       ===================================================================== -->
+  <section class="main-banner" id="top">
+    <div class="container-fluid">
+      <div class="banner-grid">
+        <!-- Left Large Hero Card -->
+        <div class="left-content-banner">
+          <div class="thumb">
+            <img src="assets/images/hero-main.jpg" alt="Indian woman draped in a crimson Banarasi silk saree in a sandstone palace archway" />
+            <div class="inner-content">
+              <h1>We Are ZariVastra</h1>
+              <span>Timeless Indian sarees, festive ethnic dresses &amp; handcrafted women's wear</span>
+              <div class="main-border-button">
+                <a href="#sarees">Purchase Now!</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 2x2 Category Grid -->
+        <div class="right-content-banner">
+          <!-- Tile 1: Sarees -->
+          <div class="right-first-image">
+            <div class="thumb">
+              <img src="assets/images/cat-sarees.jpg" alt="Emerald green Kanjivaram silk saree" />
+              <div class="inner-content">
+                <h4>Sarees</h4>
+                <span>Best Handloom Silk Sarees</span>
+              </div>
+              <div class="hover-content">
+                <div class="inner">
+                  <h4>Sarees</h4>
+                  <p>Heirloom Banarasi, Kanjivaram, organza &amp; Chanderi drapes woven by master artisans.</p>
+                  <div class="main-border-button">
+                    <a href="#sarees">Discover More</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tile 2: Indian Dresses -->
+          <div class="right-first-image">
+            <div class="thumb">
+              <img src="assets/images/dress-1.jpg" class="img-top" alt="Marigold embroidered Indian Anarkali dress" />
+              <div class="inner-content">
+                <h4>Indian Dresses</h4>
+                <span>Festive Anarkalis &amp; Lehengas</span>
+              </div>
+              <div class="hover-content">
+                <div class="inner">
+                  <h4>Indian Dresses</h4>
+                  <p>Flowing festive silhouettes adorned with delicate zari, gota patti &amp; hand embroidery.</p>
+                  <div class="main-border-button">
+                    <a href="#dresses">Discover More</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tile 3: Night Dresses -->
+          <div class="right-first-image">
+            <div class="thumb">
+              <img src="assets/images/night-1.jpg" class="img-top" alt="Soft pastel floral pure cotton maxi nightdress" />
+              <div class="inner-content">
+                <h4>Night Dresses</h4>
+                <span>Cotton Nighties &amp; Kaftans</span>
+              </div>
+              <div class="hover-content">
+                <div class="inner">
+                  <h4>Night Dresses</h4>
+                  <p>Breathable cotton nighties, airy mulmul kaftans &amp; satin night suits for restful sleep.</p>
+                  <div class="main-border-button">
+                    <a href="#nightwear">Discover More</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tile 4: General Housewear -->
+          <div class="right-first-image">
+            <div class="thumb">
+              <img src="assets/images/house-2.jpg" class="img-top" alt="Comfortable cotton loungewear and housewear set" />
+              <div class="inner-content">
+                <h4>Housewear</h4>
+                <span>Daily Cotton &amp; Lounge Sets</span>
+              </div>
+              <div class="hover-content">
+                <div class="inner">
+                  <h4>Housewear</h4>
+                  <p>Relaxed everyday cotton kurtis, breezy home suits &amp; soft lounge co-ords for all-day ease.</p>
+                  <div class="main-border-button">
+                    <a href="#housewear">Discover More</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3A. Sarees Latest Carousel (#sarees)
+       ===================================================================== -->
+  <section class="product-section" id="sarees">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Sarees Latest</h2>
+        <span>Handwoven silks, luminous zari borders, and graceful drapes curated for every celebration.</span>
+      </div>
+
+      <div class="carousel-wrapper" data-carousel="sarees">
+        <button class="carousel-nav-btn carousel-prev" aria-label="Previous Sarees">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="carousel-viewport">
+          <div class="carousel-track" id="track-sarees"></div>
+        </div>
+        <button class="carousel-nav-btn carousel-next" aria-label="Next Sarees">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3B. Indian Dresses Latest Carousel (#dresses)
+       ===================================================================== -->
+  <section class="product-section" id="dresses">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Indian Dresses Latest</h2>
+        <span>Regal Anarkalis, embroidered lehengas, and festive silhouettes designed to shine.</span>
+      </div>
+
+      <div class="carousel-wrapper" data-carousel="dresses">
+        <button class="carousel-nav-btn carousel-prev" aria-label="Previous Dresses">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="carousel-viewport">
+          <div class="carousel-track" id="track-dresses"></div>
+        </div>
+        <button class="carousel-nav-btn carousel-next" aria-label="Next Dresses">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3C. Women's Ethnic Latest Carousel (#womens)
+       ===================================================================== -->
+  <section class="product-section" id="womens">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Women's Ethnic Latest</h2>
+        <span>Effortless everyday kurtis, Lucknowi chikankari sets, and contemporary Indo-western wear.</span>
+      </div>
+
+      <div class="carousel-wrapper" data-carousel="womens">
+        <button class="carousel-nav-btn carousel-prev" aria-label="Previous Women's Wear">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="carousel-viewport">
+          <div class="carousel-track" id="track-womens"></div>
+        </div>
+        <button class="carousel-nav-btn carousel-next" aria-label="Next Women's Wear">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3D. Night Dresses Latest Carousel (#nightwear)
+       ===================================================================== -->
+  <section class="product-section" id="nightwear">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Night Dresses Latest</h2>
+        <span>Soft pure cotton nighties, breathable mulmul kaftans, and satin sleepwear crafted for restful nights.</span>
+      </div>
+
+      <div class="carousel-wrapper" data-carousel="nightwear">
+        <button class="carousel-nav-btn carousel-prev" aria-label="Previous Night Dresses">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="carousel-viewport">
+          <div class="carousel-track" id="track-nightwear"></div>
+        </div>
+        <button class="carousel-nav-btn carousel-next" aria-label="Next Night Dresses">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3E. General Housewear & Daily Lounge Carousel (#housewear)
+       ===================================================================== -->
+  <section class="product-section" id="housewear">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Housewear &amp; Daily Lounge</h2>
+        <span>Breezy everyday cotton kurtis, relaxed lounge co-ords, and comfortable home suits for all-day ease.</span>
+      </div>
+
+      <div class="carousel-wrapper" data-carousel="housewear">
+        <button class="carousel-nav-btn carousel-prev" aria-label="Previous Housewear">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="carousel-viewport">
+          <div class="carousel-track" id="track-housewear"></div>
+        </div>
+        <button class="carousel-nav-btn carousel-next" aria-label="Next Housewear">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3F. Indian Jewellery Latest Carousel (#jewellery)
+       ===================================================================== -->
+  <section class="product-section" id="jewellery">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Jewellery Latest</h2>
+        <span>Heirloom Kundan chokers, Temple gold jhumkas, Meenakari chandbalis, and artisanal silver pieces.</span>
+      </div>
+
+      <div class="carousel-wrapper" data-carousel="jewellery">
+        <button class="carousel-nav-btn carousel-prev" aria-label="Previous Jewellery">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="carousel-viewport">
+          <div class="carousel-track" id="track-jewellery"></div>
+        </div>
+        <button class="carousel-nav-btn carousel-next" aria-label="Next Jewellery">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       4. Explore Our Craft Section (#explore)
+       ===================================================================== -->
+  <section id="explore">
+    <div class="container">
+      <div class="explore-grid">
+        <div class="left-content">
+          <h2>Explore Our Craft</h2>
+          <span>
+            From the historic looms of Varanasi and Kanchipuram to the block-printing courtyards of Jaipur and Lucknow,
+            every ZariVastra garment celebrates authentic Indian artistry.
+          </span>
+
+          <div class="quote">
+            <i class="fa-solid fa-quote-left" aria-hidden="true"></i>
+            <p>Every drape carries generations of weaver mastery — tailored with timeless grace for the modern woman.</p>
+          </div>
+
+          <p>
+            Our collections pair certified pure handloom silks, airy organzas, and breathable mulmul cottons with
+            thoughtful tailoring. Whether dressing for a grand wedding or a quiet festive gathering, each piece is made
+            to be cherished across seasons.
+          </p>
+
+          <p>
+            Every saree includes an unstitched matching silk blouse piece, and all ethnic dresses are finished with
+            soft cotton lining and complimentary custom alteration guidance.
+          </p>
+
+          <div class="main-border-button dark-outline">
+            <a href="#sarees">Discover More</a>
+          </div>
+        </div>
+
+        <div class="right-content">
+          <div class="explore-checkerboard">
+            <div class="explore-tile text-card">
+              <h4>Handloom Heritage</h4>
+              <span>Pure Banarasi &amp; Kanjivaram</span>
+            </div>
+            <div class="explore-tile">
+              <img src="assets/images/explore-1.jpg" alt="Handwoven Indian silk sarees with gold zari brocade" />
+            </div>
+            <div class="explore-tile">
+              <img src="assets/images/dress-2.jpg" class="img-top" alt="Ivory and champagne-gold embroidered festive lehenga" />
+            </div>
+            <div class="explore-tile text-card">
+              <h4>Curated Styles</h4>
+              <span>Over 350+ Ethnic Designs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       5. Social Media Section (#social)
+       ===================================================================== -->
+  <section id="social">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Social Media</h2>
+        <span>Follow @zarivastra for bridal drapes, festive styling, and behind-the-loom stories.</span>
+      </div>
+
+      <div class="social-strip">
+        <div class="social-thumb">
+          <img src="assets/images/saree-1.jpg" class="img-top" alt="Bridal crimson Banarasi silk saree" />
+          <div class="icon">
+            <a href="#sarees" aria-label="Bridal Silk on Instagram">
+              <h6>Bridal Silk</h6>
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+        <div class="social-thumb">
+          <img src="assets/images/dress-1.jpg" class="img-top" alt="Festive marigold Anarkali dress" />
+          <div class="icon">
+            <a href="#dresses" aria-label="Festive Glow on Instagram">
+              <h6>Festive Glow</h6>
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+        <div class="social-thumb">
+          <img src="assets/images/explore-1.jpg" alt="Handloom zari brocade silk weaves" />
+          <div class="icon">
+            <a href="#explore" aria-label="Handloom on Instagram">
+              <h6>Handloom</h6>
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+        <div class="social-thumb">
+          <img src="assets/images/women-1.jpg" class="img-top" alt="Ivory Lucknowi Chikankari kurta set" />
+          <div class="icon">
+            <a href="#womens" aria-label="Chikankari on Instagram">
+              <h6>Chikankari</h6>
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+        <div class="social-thumb">
+          <img src="assets/images/dress-2.jpg" class="img-top" alt="Ivory gold festive lehenga" />
+          <div class="icon">
+            <a href="#dresses" aria-label="Lehenga on Instagram">
+              <h6>Lehenga</h6>
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+        <div class="social-thumb">
+          <img src="assets/images/women-2.jpg" class="img-top" alt="Saffron Jaipur block-print cotton kurti" />
+          <div class="icon">
+            <a href="#womens" aria-label="Everyday Chic on Instagram">
+              <h6>Everyday Chic</h6>
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       6. Subscribe & Boutique Info Section
+       ===================================================================== -->
+  <section class="subscribe" id="subscribe">
+    <div class="container">
+      <div class="subscribe-grid">
+        <div>
+          <div class="section-heading">
+            <h2>By Subscribing To Our Newsletter You Can Get 30% Off</h2>
+            <span>Receive early access to festive saree drops, bridal trunk shows, and exclusive member savings.</span>
+          </div>
+
+          <form class="subscribe-form" id="subscribeForm" novalidate>
+            <input type="text" id="subName" placeholder="Your Name" required />
+            <input type="email" id="subEmail" placeholder="Your Email Address" required />
+            <button type="submit" aria-label="Subscribe">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+          <p class="subscribe-feedback" id="subscribeFeedback" role="status"></p>
+        </div>
+
+        <div class="store-info-grid">
+          <ul>
+            <li>Malaysia Boutique:<span>Lot 42, Jalan Maarof, Bangsar, 59000 Kuala Lumpur, Malaysia</span></li>
+            <li>Phone (MY / SG):<span>+60 3-2284 7190 &bull; +65 6294 8310</span></li>
+            <li>Singapore Boutique:<span>28 Arab Street, Kampong Glam, Singapore 199727</span></li>
+          </ul>
+          <ul>
+            <li>Work Hours:<span>10:00 AM - 9:00 PM Daily (MYT / SGT)</span></li>
+            <li>Email:<span><a href="mailto:care@zarivastra.com">care@zarivastra.com</a></span></li>
+            <li>Social Media:<span><a href="#social">Instagram</a>, <a href="#social">Facebook</a>, <a href="#social">Pinterest</a>, <a href="#social">YouTube</a></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       7. Dark Footer
+       ===================================================================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="first-item">
+          <a href="#top" class="logo">
+            <svg class="logo-hex" viewBox="0 0 56 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polygon points="28,2 54,17 54,47 28,62 2,47 2,17" fill="#ffffff" />
+              <text x="28" y="42" text-anchor="middle" fill="#5C1A26" font-family="Poppins, sans-serif" font-weight="800" font-size="28">Z</text>
+            </svg>
+            <span class="logo-text">
+              <span class="logo-title">ZARIVASTRA</span>
+              <span class="logo-sub">ETHNIC BOUTIQUE</span>
+            </span>
+          </a>
+          <ul>
+            <li><a href="#subscribe">KL: Lot 42, Jalan Maarof, Bangsar, 59000 Kuala Lumpur</a></li>
+            <li><a href="#subscribe">SG: 28 Arab Street, Kampong Glam, Singapore 199727</a></li>
+            <li><a href="mailto:care@zarivastra.com">care@zarivastra.com</a></li>
+            <li><a href="tel:+60322847190">+60 3-2284 7190 (MY) / +65 6294 8310 (SG)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Shopping &amp; Categories</h4>
+          <ul>
+            <li><a href="#sarees">Sarees Shopping</a></li>
+            <li><a href="#dresses">Indian Dresses</a></li>
+            <li><a href="#womens">Women's Ethnic Wear</a></li>
+            <li><a href="#nightwear">Night Dresses</a></li>
+            <li><a href="#housewear">General Housewear</a></li>
+            <li><a href="#jewellery">Indian Jewellery</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Useful Links</h4>
+          <ul>
+            <li><a href="#top">Homepage</a></li>
+            <li><a href="#explore">About Our Craft</a></li>
+            <li><a href="#social">Style Lookbook</a></li>
+            <li><a href="javascript:void(0)" class="js-open-signin">Sign In</a></li>
+            <li><a href="javascript:void(0)" class="js-open-signup">Create Account</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Help &amp; Information</h4>
+          <ul>
+            <li><a href="#subscribe">Help &amp; Care Guide</a></li>
+            <li><a href="#subscribe">FAQ's</a></li>
+            <li><a href="#subscribe">Worldwide Shipping</a></li>
+            <li><a href="#subscribe">Track Your Order</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="under-footer">
+        <p>Copyright &copy; 2026 ZariVastra Ethnic Boutique. All Rights Reserved.</p>
+        <p>Handcrafted Indian Sarees, Dresses &amp; Women's Wear &mdash; Inspired by <a href="https://preview.themewagon.com/hexashop/" target="_blank" rel="noopener">Hexashop</a></p>
+        <ul>
+          <li><a href="#social" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a></li>
+          <li><a href="#social" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
+          <li><a href="#social" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a></li>
+          <li><a href="#social" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       Quick View Modal
+       ===================================================================== -->
+  <div class="modal-backdrop" id="quickViewBackdrop" aria-hidden="true">
+    <div class="quick-view-modal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+      <button class="modal-close" id="closeQuickView" aria-label="Close Quick View">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="qv-image-wrap">
+        <img id="qvImage" src="" alt="" />
+      </div>
+      <div class="qv-details">
+        <span class="qv-category" id="qvCategory"></span>
+        <h3 id="qvTitle"></h3>
+        <div class="qv-price-row">
+          <span class="qv-price" id="qvPrice"></span>
+          <div class="qv-stars" id="qvStars"></div>
+        </div>
+        <p class="qv-desc" id="qvDesc"></p>
+        <p class="qv-fabric"><strong>Fabric &amp; Craft:</strong> <span id="qvFabric"></span></p>
+        <span class="size-label">Select Size</span>
+        <div class="size-options" id="qvSizes"></div>
+        <button class="qv-add-btn" id="qvAddToBag">Add To Shopping Bag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Slide-Over Shopping Bag Drawer
+       ===================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="bag-drawer" id="bagDrawer" aria-label="Shopping Bag">
+    <div class="drawer-header">
+      <h3>Shopping Bag</h3>
+      <button class="drawer-close" id="closeBagBtn" aria-label="Close Shopping Bag">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-items" id="bagItemsContainer"></div>
+    <div class="drawer-footer">
+      <div class="drawer-subtotal">
+        <span>Subtotal</span>
+        <span id="bagSubtotal">RM 0</span>
+      </div>
+      <button class="qv-add-btn" id="checkoutBtn">Proceed To Checkout</button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       Sign In Modal
+       ===================================================================== -->
+  <div class="modal-backdrop" id="signInBackdrop" aria-hidden="true">
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="signInTitle">
+      <button class="modal-close" id="closeSignIn" aria-label="Close Sign In">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="auth-modal-header">
+        <svg class="auth-modal-hex" viewBox="0 0 56 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <polygon points="28,2 54,17 54,47 28,62 2,47 2,17" fill="#5C1A26" />
+          <text x="28" y="42" text-anchor="middle" fill="#ffffff" font-family="Poppins, sans-serif" font-weight="800" font-size="28">Z</text>
+        </svg>
+        <h3 id="signInTitle">Sign In</h3>
+        <span>Welcome back to ZariVastra Ethnic Boutique</span>
+      </div>
+
+      <form class="auth-form" id="signInForm" novalidate>
+        <div class="form-group">
+          <label for="signInEmail">Email Address</label>
+          <input type="email" id="signInEmail" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label for="signInPassword">Password</label>
+          <div class="password-field">
+            <input type="password" id="signInPassword" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" class="toggle-password" data-target="signInPassword" aria-label="Toggle password visibility">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="rememberMe" checked />
+            <span>Remember me</span>
+          </label>
+          <button type="button" class="text-link-btn" id="forgotPasswordBtn">Forgot Password?</button>
+        </div>
+
+        <p class="auth-error" id="signInError" role="alert"></p>
+
+        <button type="submit" class="qv-add-btn">Sign In</button>
+      </form>
+
+      <div class="auth-modal-footer">
+        New to ZariVastra?
+        <button type="button" class="text-link-btn strong" id="switchToSignUp">Create an Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Sign Up Modal
+       ===================================================================== -->
+  <div class="modal-backdrop" id="signUpBackdrop" aria-hidden="true">
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="signUpTitle">
+      <button class="modal-close" id="closeSignUp" aria-label="Close Sign Up">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="auth-modal-header">
+        <svg class="auth-modal-hex" viewBox="0 0 56 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <polygon points="28,2 54,17 54,47 28,62 2,47 2,17" fill="#5C1A26" />
+          <text x="28" y="42" text-anchor="middle" fill="#ffffff" font-family="Poppins, sans-serif" font-weight="800" font-size="28">Z</text>
+        </svg>
+        <h3 id="signUpTitle">Create Account</h3>
+        <span>Join ZariVastra for exclusive saree drops &amp; 30% off</span>
+      </div>
+
+      <form class="auth-form" id="signUpForm" novalidate>
+        <div class="form-group">
+          <label for="signUpName">Full Name</label>
+          <input type="text" id="signUpName" placeholder="e.g. Ananya Sharma" required autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label for="signUpEmail">Email Address</label>
+          <input type="email" id="signUpEmail" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label for="signUpPhone">Mobile Number <em>(Optional)</em></label>
+          <input type="tel" id="signUpPhone" placeholder="+60 12-345 6789 / +65 9123 4567" autocomplete="tel" />
+        </div>
+
+        <div class="form-group">
+          <label for="signUpPassword">Password</label>
+          <div class="password-field">
+            <input type="password" id="signUpPassword" placeholder="Minimum 6 characters" required autocomplete="new-password" />
+            <button type="button" class="toggle-password" data-target="signUpPassword" aria-label="Toggle password visibility">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signUpConfirm">Confirm Password</label>
+          <div class="password-field">
+            <input type="password" id="signUpConfirm" placeholder="Re-enter your password" required autocomplete="new-password" />
+            <button type="button" class="toggle-password" data-target="signUpConfirm" aria-label="Toggle password visibility">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="auth-error" id="signUpError" role="alert"></p>
+
+        <button type="submit" class="qv-add-btn">Create Account</button>
+      </form>
+
+      <div class="auth-modal-footer">
+        Already have an account?
+        <button type="button" class="text-link-btn strong" id="switchToSignIn">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
