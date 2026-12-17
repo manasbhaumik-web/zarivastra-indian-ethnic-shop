@@ -1333,10 +1333,10 @@ function initHeaderBehavior() {
       sarees: '#sarees',
       dresses: '#sarees',
       womens: '#sarees',
-      nightwear: '#nightwear',
-      housewear: '#nightwear',
-      jewellery: '#jewellery',
       vacation: '#vacation',
+      nightwear: '#vacation',
+      housewear: '#vacation',
+      jewellery: '#jewellery',
       catalog: '#explore',
       explore: '#explore'
     };
