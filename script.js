@@ -304,6 +304,56 @@ const PRODUCTS = {
         'Statement oxidized silver choker paired with stacked ghungroo bangles, perfect for styling with cotton kurtis, handloom sarees, and Indo-western looks.',
       sizes: ['Free Size']
     }
+  ],
+  vacation: [
+    {
+      id: 'vacation-1',
+      category: 'Vacation Wear',
+      title: 'Coral Bandhani Resort Kaftan',
+      price: 165,
+      rating: 5,
+      image: 'assets/images/vacation-1.jpg',
+      fabric: 'Hand-Dyed Jaipur Bandhani Silk-Cotton with Tassel Trim',
+      description:
+        'Breezy coral-peach and ivory Bandhani resort kaftan with relaxed kimono sleeves and playful tassel edging—effortless from beachside brunch to sunset.',
+      sizes: ['Free Size', 'S/M', 'L/XL']
+    },
+    {
+      id: 'vacation-2',
+      category: 'Vacation Wear',
+      title: 'Sunlit Block-Print Maxi Sundress',
+      price: 149,
+      rating: 5,
+      image: 'assets/images/vacation-2.jpg',
+      fabric: '100% Breathable Hand-Block Printed Cotton Voile',
+      description:
+        'Tiered marigold-yellow cotton maxi sundress stamped with artisanal Jaipur floral blocks and delicate mirror-work straps for warm tropical getaways.',
+      sizes: ['XS', 'S', 'M', 'L', 'XL']
+    },
+    {
+      id: 'vacation-3',
+      category: 'Vacation Wear',
+      title: 'Seafoam Schiffli Resort Co-ord',
+      price: 189,
+      rating: 5,
+      image: 'assets/images/vacation-3.jpg',
+      fabric: 'Ivory & Seafoam Schiffli Embroidered Pure Cotton',
+      description:
+        'Airy two-piece vacation co-ord set pairing a scalloped Schiffli tunic with wide-leg culottes for cool comfort on island and heritage holidays.',
+      sizes: ['XS', 'S', 'M', 'L', 'XL']
+    },
+    {
+      id: 'vacation-4',
+      category: 'Vacation Wear',
+      title: 'Tropical Chanderi Wrap Dress',
+      price: 215,
+      rating: 5,
+      image: 'assets/images/vacation-4.jpg',
+      fabric: 'Feather-Light Chanderi Silk-Cotton Blend',
+      description:
+        'Emerald and aqua botanical-print Chanderi wrap dress with flattering waist tie and softly flared sleeves—pack-light luxury for resort evenings.',
+      sizes: ['XS', 'S', 'M', 'L', 'XL']
+    }
   ]
 };
 
@@ -313,7 +363,8 @@ const ALL_PRODUCTS = [
   ...PRODUCTS.womens,
   ...PRODUCTS.nightwear,
   ...PRODUCTS.housewear,
-  ...PRODUCTS.jewellery
+  ...PRODUCTS.jewellery,
+  ...PRODUCTS.vacation
 ];
 
 const CURRENCY_KEY = 'zarivastra_currency';
@@ -370,7 +421,8 @@ const state = {
     womens: 0,
     nightwear: 0,
     housewear: 0,
-    jewellery: 0
+    jewellery: 0,
+    vacation: 0
   },
   checkout: {
     shipping: null,
@@ -1257,7 +1309,7 @@ function closeTrackOrderModal() {
 function initHeaderBehavior() {
   const header = document.getElementById('header');
   const navLinks = document.querySelectorAll('.nav > li > a[href^="#"]');
-  const sections = ['top', 'sarees', 'dresses', 'womens', 'nightwear', 'housewear', 'jewellery', 'catalog', 'explore']
+  const sections = ['top', 'sarees', 'dresses', 'womens', 'nightwear', 'housewear', 'jewellery', 'vacation', 'catalog', 'explore']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -1284,6 +1336,7 @@ function initHeaderBehavior() {
       nightwear: '#nightwear',
       housewear: '#nightwear',
       jewellery: '#jewellery',
+      vacation: '#vacation',
       catalog: '#explore',
       explore: '#explore'
     };

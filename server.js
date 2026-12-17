@@ -52,7 +52,11 @@ const CATALOG = [
   { id: 'jewel-1', category: 'Indian Jewellery', title: 'Royal Kundan & Pearl Choker Set', price: 259, rating: 5, image: 'assets/images/jewel-1.jpg', fabric: '22K Gold-Plated Brass with Uncut Kundan & Freshwater Pearls' },
   { id: 'jewel-2', category: 'Indian Jewellery', title: 'Temple Gold Jhumka & Kada Set', price: 195, rating: 5, image: 'assets/images/jewel-2.jpg', fabric: 'Antique Matte Gold-Plated Copper Alloy' },
   { id: 'jewel-3', category: 'Indian Jewellery', title: 'Jaipur Meenakari Chandbalis', price: 125, rating: 5, image: 'assets/images/jewel-3.jpg', fabric: 'Hand-Enameled Meenakari & Polki with Pearl Drops' },
-  { id: 'jewel-4', category: 'Indian Jewellery', title: 'Oxidized Silver Afghani Set', price: 99, rating: 5, image: 'assets/images/jewel-4.jpg', fabric: 'Artisanal Oxidized German Silver with Ghungroo Bells' }
+  { id: 'jewel-4', category: 'Indian Jewellery', title: 'Oxidized Silver Afghani Set', price: 99, rating: 5, image: 'assets/images/jewel-4.jpg', fabric: 'Artisanal Oxidized German Silver with Ghungroo Bells' },
+  { id: 'vacation-1', category: 'Vacation Wear', title: 'Coral Bandhani Resort Kaftan', price: 165, rating: 5, image: 'assets/images/vacation-1.jpg', fabric: 'Hand-Dyed Jaipur Bandhani Silk-Cotton with Tassel Trim' },
+  { id: 'vacation-2', category: 'Vacation Wear', title: 'Sunlit Block-Print Maxi Sundress', price: 149, rating: 5, image: 'assets/images/vacation-2.jpg', fabric: '100% Breathable Hand-Block Printed Cotton Voile' },
+  { id: 'vacation-3', category: 'Vacation Wear', title: 'Seafoam Schiffli Resort Co-ord', price: 189, rating: 5, image: 'assets/images/vacation-3.jpg', fabric: 'Ivory & Seafoam Schiffli Embroidered Pure Cotton' },
+  { id: 'vacation-4', category: 'Vacation Wear', title: 'Tropical Chanderi Wrap Dress', price: 215, rating: 5, image: 'assets/images/vacation-4.jpg', fabric: 'Feather-Light Chanderi Silk-Cotton Blend' }
 ];
 
 const PROMO_CODES = {

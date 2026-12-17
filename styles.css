@@ -228,13 +228,14 @@ input {
 
 .nav > li > a {
   display: block;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--ink-dark);
-  letter-spacing: 0.7px;
+  letter-spacing: 0.4px;
   height: 40px;
   line-height: 40px;
-  padding: 0 14px;
+  padding: 0 10px;
+  white-space: nowrap;
   transition: var(--transition);
 }
 
@@ -245,7 +246,7 @@ input {
 
 /* Dropdowns */
 .nav > li.submenu > a {
-  padding-right: 24px;
+  padding-right: 22px;
   position: relative;
 }
 
